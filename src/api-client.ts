@@ -4,6 +4,7 @@ import {
   LOAD_EXTERNAL_COURSE_URL,
   SET_STATES_URL,
   VERIFY_URL,
+  VISIT_PAGE_URL,
   resolveApiBaseUrls,
 } from "./constants.ts";
 import { getApiClientInstance, getConfig, setApiClientInstance } from "./globals.ts";
@@ -14,6 +15,7 @@ import {
   LMSContextAPI,
   LoadExternalCourseDataInput,
   LoadExternalCourseDataOutput,
+  PageVisitInput,
   PumpRoomUser,
   State,
   StatesResponse,
@@ -332,6 +334,24 @@ export class ApiClient {
       context,
     };
     return this.request<StatesResponse>(SET_STATES_URL, body, "Request error", false);
+  }
+
+  /**
+   * Reports that the user opened the current page
+   *
+   * The backend enrolls the learner in the course the page belongs to. Repeating the report is safe.
+   *
+   * @param user - The authenticated user
+   * @throws Error if the request fails or the current URL is unavailable
+   * @internal
+   */
+  async visitPage(user: PumpRoomUser): Promise<void> {
+    const url = getCurrentNormalizedUrl();
+    if (!url) {
+      throw new Error("Current URL is not available");
+    }
+    const body: PageVisitInput = { user, url };
+    await this.request<null>(VISIT_PAGE_URL, body, "Page visit error", true);
   }
 }
 

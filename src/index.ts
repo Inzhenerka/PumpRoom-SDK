@@ -16,7 +16,7 @@
  * @categoryDescription States
  *  [Experimental] Functions for managing persistent state data, including storing, retrieving, and clearing application states.
  * @categoryDescription Courses
- *  [Experimental] Functions for loading course information with local caching.
+ *  [Experimental] Functions for loading course information with local caching and reporting opened pages.
  * @module PumpRoomSDK
  */
 
@@ -40,6 +40,7 @@ export { getCurrentUser } from "./globals.ts";
 export { getTaskInstances } from "./instance.ts";
 export { connectScorm, ScormError } from "./scorm/index.ts";
 export type { ScormConnection, ScormLearner, ScormOptions, ScormVersion } from "./scorm/index.ts";
+export { visitPage } from "./page-visit.ts";
 export { clearStates, fetchStates, getRegisteredStates, storeStates } from "./states.ts";
 export type {
   AuthenticateOptions,

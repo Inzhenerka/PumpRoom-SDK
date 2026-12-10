@@ -233,6 +233,18 @@ export interface FetchStatesInput {
 }
 
 /**
+ * Input data for reporting an opened page
+ *
+ * @internal
+ */
+export interface PageVisitInput {
+  /** Authenticated user */
+  user: PumpRoomUser;
+  /** Opened page URL */
+  url: string;
+}
+
+/**
  * Input data for storing states
  *
  * @public

@@ -122,6 +122,13 @@ export const GET_STATES_URL = `${API_BASE_URL}/tracker/get_states`;
 export const SET_STATES_URL = `${API_BASE_URL}/tracker/set_states`;
 
 /**
+ * URL to report an opened page
+ *
+ * @internal
+ */
+export const VISIT_PAGE_URL = `${API_BASE_URL}/tracker/visit_page`;
+
+/**
  * URL to load course data
  *
  * @experimental
