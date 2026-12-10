@@ -261,7 +261,7 @@ remote UI/API available offline.
 
 Requirements:
 
-- Bun >=1.4.4 <2
+- Bun >=1.4.5 <2
 - Git for release commands
 
 `bunfig.toml` runs JavaScript CLIs and their subprocesses with Bun, including tools with Node

@@ -22,7 +22,7 @@ jobs:
       - name: ⚙️ Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: 💪 Install deps
         run: bun install --frozen-lockfile
@@ -93,7 +93,7 @@ jobs:
       - name: ⚙️ Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: 📦 Publish package
         # Bun publish does not yet generate provenance. Run the pinned npm CLI on Bun.
