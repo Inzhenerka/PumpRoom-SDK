@@ -1,16 +1,64 @@
 [install]
-# Save compatible version ranges when adding dependencies
-exact = false
-
-# Enable peer dependency auto-installation
-peer = true
-
-# Cache dependencies for faster installation
-cache = true
-
-minimumReleaseAge = 432000
+minimumReleaseAge = 172800 # 2 days
 
 [run]
-# Run JavaScript CLIs and their subprocesses with Bun, including Node shebangs.
 bun = true
 shell = "bun"
+
+[test]
+environment = "happy-dom"
+preload = ["./tests/setup.ts"]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = [
+  "example/**",
+  "vite*.ts",
+  "dist/**",
+  "public/**",
+  "src/types/**",
+  "tests/**",
+]
+
+[lint]
+typeAware = true
+denyWarnings = true
+reportUnusedDisableDirectives = "error"
+ignorePatterns = ["dist/**", "coverage/**", "public/docs/**", ".generated/**", "node_modules/**"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+
+[fmt]
+printWidth = 100
+sortImports = true
+sortPackageJson = true
+ignorePatterns = [
+  "dist/**",
+  "coverage/**",
+  "public/docs/**",
+  ".generated/**",
+  "node_modules/**",
+  "*.min.*",
+]
+
+[lint.rules]
+"import/no-unassigned-import" = [
+  "error",
+  { allow = ["**/*.scss", "bootstrap/dist/js/bootstrap.bundle.min.js"] },
+]
+no-underscore-dangle = ["error", { allow = ["__VERSION__", "__dirname"] }]
+
+[[lint.overrides]]
+files = ["tests/**/*.ts"]
+[lint.overrides.rules]
+# Async mocks model rejected promises even when they throw synchronously.
+"@typescript-eslint/require-await" = "off"
+
+[[lint.overrides]]
+files = ["tests/site.test.ts"]
+[lint.overrides.rules]
+# Bun hoists vi.mock only as a top-level statement.
+"@typescript-eslint/no-floating-promises" = [
+  "error",
+  { allowForKnownSafeCalls = [{ from = "package", package = "bun-types", name = "mock" }] },
+]

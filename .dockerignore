@@ -31,4 +31,5 @@
 !nginx/default.conf
 !nginx/app.conf.template
 !scripts/
+!scripts/build-types.ts
 !scripts/generate-nginx-config.sh

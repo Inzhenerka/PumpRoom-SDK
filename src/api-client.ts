@@ -2,10 +2,10 @@ import {
   AUTH_URL,
   GET_STATES_URL,
   LOAD_EXTERNAL_COURSE_URL,
+  resolveApiBaseUrls,
   SET_STATES_URL,
   VERIFY_URL,
   VISIT_PAGE_URL,
-  resolveApiBaseUrls,
 } from "./constants.ts";
 import { getApiClientInstance, getConfig, setApiClientInstance } from "./globals.ts";
 import type { FetchStatesInput, StoreStatesInput } from "./types/index.ts";
@@ -106,6 +106,7 @@ export class ApiClient {
         assertNotAborted();
         if (controller?.signal.aborted) throw controller.signal.reason;
         if (response.ok) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- The endpoint supplies the response type at this transport boundary.
           const result = (await response.json()) as T;
           assertNotAborted();
           if (controller?.signal.aborted) throw controller.signal.reason;

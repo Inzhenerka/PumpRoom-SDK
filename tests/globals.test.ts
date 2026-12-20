@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { API_BASE_URL } from "../src/constants.ts";
 import * as fullscreen from "../src/fullscreen.ts";
@@ -153,7 +153,7 @@ describe("globals", () => {
     });
 
     it("throws an error if stateNames is not an array", () => {
-      // @ts-ignore - Testing runtime type checking
+      // @ts-expect-error - Testing runtime type checking
       expect(() => registerStates("not-an-array")).toThrow("stateNames must be an array");
     });
 

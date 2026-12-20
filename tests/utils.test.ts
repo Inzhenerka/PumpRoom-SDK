@@ -1,36 +1,24 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { setConfig } from "../src/globals.ts";
 import { getCurrentNormalizedUrl } from "../src/utils.ts";
 
 describe("utils", () => {
-  // Store the original window object
-  const originalWindow = global.window;
-
   beforeEach(() => {
     vi.resetAllMocks();
     setConfig({ apiKey: "key", realm: "test" });
   });
 
-  afterEach(() => {
-    // Restore the original window object after each test
-    // Use Object.defineProperty instead of direct assignment to handle cases where window is defined with a getter
-    Object.defineProperty(global, "window", {
-      configurable: true,
-      writable: true,
-      value: originalWindow,
-    });
-  });
-
+  afterEach(() => vi.unstubAllGlobals());
   describe("normalizeUrl", () => {
     // Since normalizeUrl is not exported, we'll test it indirectly through getCurrentNormalizedUrl
     it("removes query parameters and fragment from URL", () => {
       // Mock window.location
-      global.window = {
+      vi.stubGlobal("window", {
         location: {
           href: "https://example.com/path?query=value#fragment",
         },
-      } as any;
+      });
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBe("https://example.com/path");
@@ -38,11 +26,11 @@ describe("utils", () => {
 
     it("handles URLs with no query parameters or fragment", () => {
       // Mock window.location
-      global.window = {
+      vi.stubGlobal("window", {
         location: {
           href: "https://example.com/path",
         },
-      } as any;
+      });
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBe("https://example.com/path");
@@ -50,11 +38,11 @@ describe("utils", () => {
 
     it("preserves trailing slash if present", () => {
       // Mock window.location
-      global.window = {
+      vi.stubGlobal("window", {
         location: {
           href: "https://example.com/path/?query=value#fragment",
         },
-      } as any;
+      });
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBe("https://example.com/path/");
@@ -68,11 +56,11 @@ describe("utils", () => {
       const invalidUrl = "invalid://url:with:multiple:colons";
 
       // Mock window.location with the invalid URL
-      global.window = {
+      vi.stubGlobal("window", {
         location: {
           href: invalidUrl,
         },
-      } as any;
+      });
 
       const result = getCurrentNormalizedUrl();
 
@@ -83,7 +71,7 @@ describe("utils", () => {
       expect(consoleWarnSpy).toHaveBeenCalledWith(
         "Failed to parse URL:",
         invalidUrl,
-        expect.any(Error),
+        expect.objectContaining({ name: "TypeError" }),
       );
 
       // Restore console.warn
@@ -94,7 +82,7 @@ describe("utils", () => {
   describe("getCurrentNormalizedUrl", () => {
     it("returns null when window is undefined", () => {
       // Set window to undefined
-      global.window = undefined as any;
+      vi.stubGlobal("window", undefined);
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBeNull();
@@ -102,7 +90,7 @@ describe("utils", () => {
 
     it("returns null when window.location is undefined", () => {
       // Set window.location to undefined
-      global.window = {} as any;
+      vi.stubGlobal("window", {});
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBeNull();
@@ -110,8 +98,8 @@ describe("utils", () => {
 
     it("handles errors gracefully", () => {
       // Mock window.location to throw an error when accessed
-      Object.defineProperty(global, "window", {
-        get: () => {
+      vi.stubGlobal("window", {
+        get location() {
           throw new Error("Test error");
         },
       });
@@ -122,11 +110,11 @@ describe("utils", () => {
 
     it("returns normalized URL when window.location is available", () => {
       // Mock window.location
-      global.window = {
+      vi.stubGlobal("window", {
         location: {
           href: "https://example.com/path?query=value#fragment",
         },
-      } as any;
+      });
 
       const result = getCurrentNormalizedUrl();
       expect(result).toBe("https://example.com/path");
@@ -138,9 +126,9 @@ describe("utils", () => {
         realm: "test",
         pageUrl: "https://lms.example/scorm/course-42/lesson-1",
       });
-      global.window = {
+      vi.stubGlobal("window", {
         location: { href: "https://lms.example/scorm/player?lesson=1" },
-      } as any;
+      });
 
       expect(getCurrentNormalizedUrl()).toBe("https://lms.example/scorm/course-42/lesson-1");
     });

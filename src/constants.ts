@@ -25,7 +25,7 @@ export function resolveApiBaseUrls(
   if (fallbackApiBaseUrls !== undefined && !Array.isArray(fallbackApiBaseUrls)) {
     throw new Error("fallbackApiBaseUrls must be an array");
   }
-  const fallbacks =
+  const fallbacks: readonly string[] =
     fallbackApiBaseUrls ?? (apiBaseUrl === undefined ? CLOUD_FALLBACK_API_BASE_URLS : []);
   const normalized = Array.from(fallbacks, (value, index) => {
     try {

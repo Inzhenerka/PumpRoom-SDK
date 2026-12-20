@@ -75,7 +75,7 @@ export class ScormError extends Error {
   }
 }
 
-const ownedApis = new WeakSet<object>();
+const ownedApis = new WeakSet();
 
 /**
  * Initialize the LMS API from the SCO launch page. Returns null outside an accessible LMS.

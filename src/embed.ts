@@ -17,8 +17,8 @@ import type {
   OnInitCallback,
   OnResultReadyCallback,
   OnTaskLoadedCallback,
-  OnTaskSubmittedCallback,
   OnTaskResultChangedCallback,
+  OnTaskSubmittedCallback,
   PumpRoomUser,
 } from "./types/index.ts";
 

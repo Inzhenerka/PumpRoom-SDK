@@ -2,6 +2,9 @@ declare module "highlightjs-copy" {
   /** Плагин «Кнопка копирования» для Highlight.js */
   class CopyButtonPlugin {
     constructor(options?: CopyButtonPlugin.Options);
+    "after:highlightElement": NonNullable<
+      import("highlight.js").HLJSPlugin["after:highlightElement"]
+    >;
   }
 
   namespace CopyButtonPlugin {

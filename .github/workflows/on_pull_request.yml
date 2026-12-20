@@ -22,37 +22,46 @@ jobs:
       - name: ⚙️ Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 📦 Install deps
         run: bun install --frozen-lockfile
 
       - name: 🎨 Check formatting
-        run: bun run format:check
+        run: bun fmt --check
 
       - name: 🔎 Lint
-        run: bun run lint
+        run: bun lint
 
       - name: 🧩 Check types
-        run: bun run check
+        run: bun check
 
       - name: 🛠️ Build
         run: bun run build
 
       - name: 🧪 Test
-        run: bun run test -- --reporter=junit --outputFile=report.xml
-        continue-on-error: false
+        run: bun run test --reporter=junit --reporter-outfile=report.xml --reporter-junit-suites=flat
 
-      - name: 📊 Report Coverage
-        if: always()
-        uses: davelosert/vitest-coverage-report-action@v2
+      - name: 📊 Report coverage
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        run: |
+          awk -F: '
+            /^LF:/ { total += $2 }
+            /^LH:/ { hits += $2 }
+            END { if (total) printf "Line coverage %.2f%% (%d of %d lines)\n", 100 * hits / total, hits, total }
+          ' coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 📎 Upload coverage
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        uses: actions/upload-artifact@v4
         with:
-          comment-on: none
+          name: coverage
+          path: coverage/lcov.info
 
       - name: 📈 Test Report
-        if: always()
+        if: always() && hashFiles('report.xml') != ''
         uses: dorny/test-reporter@v2
         with:
-          name: Vitest
+          name: Bun tests
           path: report.xml
           reporter: jest-junit

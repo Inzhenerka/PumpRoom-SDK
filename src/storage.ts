@@ -26,7 +26,7 @@ import { getCurrentNormalizedUrl } from "./utils.js";
  * const user = retrieveData('user');
  * ```
  */
-export function retrieveData(key: string): unknown | null {
+export function retrieveData(key: string): unknown {
   try {
     if (typeof localStorage === "undefined") return null;
     const raw = localStorage.getItem(key);
@@ -144,6 +144,7 @@ export function getStatesFromLocalStorage(
       const stateJson = localStorage.getItem(key);
 
       if (stateJson) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- The SDK writes StateOutput under this cache key.
         const state = JSON.parse(stateJson) as StateOutput;
         states.push(state);
       }
@@ -189,6 +190,7 @@ export function getExternalCourseFromLocalStorage(
   try {
     const key = generateExternalCourseKey(pageUrl);
     const cached = localStorage.getItem(key);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- The SDK writes LoadExternalCourseDataOutput under this cache key.
     return cached ? (JSON.parse(cached) as LoadExternalCourseDataOutput) : null;
   } catch (error) {
     console.warn("Failed to retrieve course data from localStorage:", error);

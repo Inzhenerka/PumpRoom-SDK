@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "noEmit": true,
     "strict": true,
+    "noImplicitReturns": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "typeRoots": ["types", "node_modules/@types"],
@@ -17,10 +18,11 @@
   "include": [
     "src/**/*",
     "tests/**/*",
+    "scripts/**/*.ts",
     "example/**/*.ts",
     "site.ts",
     "releaseNotes.ts",
     "vite.config*.ts",
-    "vitest.config.ts"
+    "theme.ts"
   ]
 }

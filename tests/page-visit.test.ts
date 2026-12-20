@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { VISIT_PAGE_URL } from "../src/constants.ts";
 import { setCurrentUser } from "../src/globals.ts";
 import { visitPage } from "../src/page-visit.ts";
 import * as utils from "../src/utils.ts";
+import { requestBody } from "./http.ts";
 import { mockUser, setupSdk } from "./test-utils.ts";
 
 const PAGE_URL = "https://school.test/members/courses/dbt/intro-1";
@@ -22,9 +23,9 @@ describe("visitPage", () => {
   it("reports the current user and page", async () => {
     await visitPage();
     expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, init] = fetchMock.mock.calls[0]!;
+    const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(VISIT_PAGE_URL);
-    expect(JSON.parse(init!.body as string)).toEqual({ user: mockUser, url: PAGE_URL });
+    expect(requestBody(init?.body)).toEqual({ user: mockUser, url: PAGE_URL });
   });
 
   it("needs an authenticated user", async () => {

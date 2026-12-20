@@ -87,6 +87,7 @@ function handleEnvironmentMessage(event: MessageEvent): void {
   registerTaskInstance(data.payload.instanceContext);
 
   if (event.source) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getPumpRoomEventMessage verified the source against iframe.contentWindow.
     sendEnvironment(event.source as Window, event.origin);
   }
 

@@ -46,11 +46,13 @@ export function mapResult(result: TaskResult, version: ScormVersion): [string, s
   return values;
 }
 
+const pad = (n: number, width: number) => ("0".repeat(width) + n).slice(-width);
+
 /** @internal */
 export function formatSessionTime(milliseconds: number, version: ScormVersion): string {
   const centiseconds = Math.floor(Math.max(0, milliseconds) / 10);
   if (version === "2004") return `PT${centiseconds / 100}S`;
   const capped = Math.min(centiseconds, 3599999999);
-  const pad = (n: number, width: number) => ("0".repeat(width) + n).slice(-width);
+
   return `${pad(Math.floor(capped / 360000), 4)}:${pad(Math.floor(capped / 6000) % 60, 2)}:${pad(Math.floor(capped / 100) % 60, 2)}.${pad(capped % 100, 2)}`;
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { setOnInitCallback } from "../src/callbacks.ts";
 import { sendEnvironment, setEnvironmentListener } from "../src/environment.ts";
@@ -6,23 +6,21 @@ import * as utils from "../src/utils.ts";
 import * as version from "../src/version.ts";
 import { getTestFrame, trustedMessage } from "./test-utils.ts";
 
-// Mock getCurrentNormalizedUrl to avoid window dependency
-vi.mock("../src/utils.ts", () => ({
-  getCurrentNormalizedUrl: vi.fn().mockReturnValue("http://localhost/test-page"),
-}));
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 beforeEach(() => {
-  vi.restoreAllMocks();
-  // Re-mock getCurrentNormalizedUrl after restoreAllMocks
-  vi.mocked(utils.getCurrentNormalizedUrl).mockReturnValue("http://localhost/test-page");
+  vi.spyOn(utils, "getCurrentNormalizedUrl").mockReturnValue("http://localhost/test-page");
 });
 
 describe("environment helpers", () => {
   it("sends environment data to target", () => {
     vi.spyOn(version, "getVersion").mockReturnValue("1.0.0");
-    const target = { postMessage: vi.fn() } as unknown as Window;
+    const target = window;
+    const post = vi.spyOn(target, "postMessage").mockImplementation(() => {});
     sendEnvironment(target, "https://pumproom.inzhenerka-cloud.com");
-    expect(target.postMessage).toHaveBeenCalledWith(
+    expect(post).toHaveBeenCalledWith(
       {
         service: "pumproom",
         type: "setEnvironment",
@@ -105,7 +103,7 @@ describe("environment helpers", () => {
     };
 
     // Create a mock async callback that returns a promise
-    const mockAsyncCallback = vi.fn().mockImplementation(async (context) => {
+    const mockAsyncCallback = vi.fn().mockImplementation(async (context: unknown) => {
       // Simulate async operation
       await new Promise((resolve) => setTimeout(resolve, 10));
       return context;

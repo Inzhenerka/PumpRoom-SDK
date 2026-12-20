@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { vi } from "bun:test";
 
 import { initApiClient } from "../src/api-client.ts";
 import { setApiClientInstance, setConfig, setCurrentUser } from "../src/globals.ts";

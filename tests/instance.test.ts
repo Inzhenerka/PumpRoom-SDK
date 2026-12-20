@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { setEnvironmentListener } from "../src/environment.ts";
 import { getTaskInstances, registerTaskInstance } from "../src/instance.ts";
@@ -41,13 +41,14 @@ describe("instance module", () => {
       taskName: "test-task",
       realm: "test-realm",
       tags: "test-tags",
-    } as InstanceContext;
+    };
 
     // Get the current instances to check the count before
     const beforeInstances = getTaskInstances();
     const beforeCount = Object.keys(beforeInstances).length;
 
     // Try to register the invalid instance
+    // @ts-expect-error - JavaScript callers may omit the UID.
     registerTaskInstance(invalidInstance);
 
     // Get instances again and verify no new instance was added

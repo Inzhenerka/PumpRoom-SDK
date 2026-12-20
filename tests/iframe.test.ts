@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { DEFAULT_TRUSTED_ORIGINS } from "../src/constants.ts";
 import { setConfig } from "../src/globals.ts";
@@ -8,6 +8,10 @@ import { init } from "../src/index.ts";
 beforeEach(() => {
   vi.restoreAllMocks();
   document.body.replaceChildren();
+  setConfig({ apiKey: "key", realm: "test" });
+});
+
+afterEach(() => {
   setConfig({ apiKey: "key", realm: "test" });
 });
 

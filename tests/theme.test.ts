@@ -1,7 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initializeThemePicker } from "../theme.ts";
 
@@ -46,7 +45,13 @@ describe("theme picker", () => {
 
   beforeEach(() => {
     const media = new EventTarget();
-    systemTheme = Object.assign(media, { matches: false }) as MediaQueryList;
+    systemTheme = Object.assign(media, {
+      matches: false,
+      media: "(prefers-color-scheme: dark)",
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    });
     vi.spyOn(window, "matchMedia").mockReturnValue(systemTheme);
     document.body.innerHTML = `<button data-sdk-theme disabled>
       <span data-theme-icon="os"></span><span data-theme-icon="light"></span><span data-theme-icon="dark"></span>
@@ -56,15 +61,22 @@ describe("theme picker", () => {
     picker = document.querySelector("button")!;
     listeners = [];
     const addListener = window.addEventListener.bind(window);
-    vi.spyOn(window, "addEventListener").mockImplementation((type, callback, options) => {
-      addListener(type, callback, options);
-      listeners.push(() => window.removeEventListener(type, callback, options));
-    });
+    vi.spyOn(window, "addEventListener").mockImplementation(
+      (
+        type: string,
+        callback: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        addListener(type, callback, options);
+        listeners.push(() => window.removeEventListener(type, callback, options));
+      },
+    );
     initializeThemePicker();
   });
 
   afterEach(() => {
     listeners.forEach((remove) => remove());
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     localStorage.clear();
     document.body.innerHTML = "";
@@ -123,8 +135,10 @@ describe("theme picker", () => {
   });
 
   it("works when saving storage is blocked", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("Storage blocked");
+    vi.stubGlobal("localStorage", {
+      setItem() {
+        throw new Error("Storage blocked");
+      },
     });
     choose("dark");
     expect(document.documentElement.dataset.bsTheme).toBe("dark");

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { EXTERNAL_COURSE_STORAGE_PREFIX } from "../src/constants.ts";
 import { loadExternalCourseData } from "../src/external-course.ts";
@@ -7,16 +7,14 @@ import {
   saveExternalCourseToLocalStorage,
 } from "../src/storage.ts";
 import * as utils from "../src/utils.ts";
+import { fetchMock } from "./http.ts";
 import { setupSdk } from "./test-utils.ts";
-
-// Mock fetch
-vi.stubGlobal("fetch", vi.fn());
 
 describe("course", () => {
   beforeEach(() => {
     setupSdk();
-    vi.stubGlobal("fetch", vi.fn());
-    (global.fetch as any).mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockReset();
   });
 
   it("returns cached data via callback and refreshes from backend", async () => {
@@ -49,10 +47,7 @@ describe("course", () => {
         vote_task: null,
       },
     };
-    (global.fetch as any).mockResolvedValueOnce({
-      ok: true,
-      json: async () => fresh,
-    });
+    fetchMock.mockResolvedValueOnce(Response.json(fresh));
 
     const callback = vi.fn();
     const result = await loadExternalCourseData(callback);
@@ -76,10 +71,7 @@ describe("course", () => {
         vote_task: null,
       },
     };
-    (global.fetch as any).mockResolvedValueOnce({
-      ok: true,
-      json: async () => fresh,
-    });
+    fetchMock.mockResolvedValueOnce(Response.json(fresh));
 
     const callback = vi.fn();
     const result = await loadExternalCourseData(callback);

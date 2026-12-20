@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { authenticate } from "../src/auth.ts";
 import {
@@ -8,7 +8,7 @@ import {
   setOnTaskSubmittedCallback,
 } from "../src/callbacks.ts";
 import { DEFAULT_TRUSTED_ORIGINS } from "../src/constants.ts";
-import { getConfig } from "../src/globals.ts";
+import { getConfig, setConfig } from "../src/globals.ts";
 import { init } from "../src/index.ts";
 import { getPumpRoomEventMessage } from "../src/messaging.ts";
 import { setupSdk } from "./test-utils.ts";
@@ -38,6 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   document.body.replaceChildren();
+  setConfig({ apiKey: "key", realm: "test" });
   vi.restoreAllMocks();
 });
 

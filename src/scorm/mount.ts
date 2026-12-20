@@ -1,5 +1,5 @@
 import { authenticate } from "../auth.ts";
-import { mountTask, validateTaskMount, type MountedTask, type MountTaskOptions } from "../embed.ts";
+import { type MountedTask, mountTask, type MountTaskOptions, validateTaskMount } from "../embed.ts";
 import { init } from "../init.ts";
 import type { LMSIdentityInput, PumpRoomConfig } from "../types/index.ts";
 import {

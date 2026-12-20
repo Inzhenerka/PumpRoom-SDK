@@ -1,7 +1,3 @@
-import {
-  getOnTaskResultChangedCallback,
-  setOnTaskResultChangedCallback as setTaskResultCallback,
-} from "./globals.ts";
 /**
  * Callbacks module for PumpRoom SDK
  *
@@ -14,19 +10,21 @@ import {
   getOnInitCallback,
   getOnResultReadyCallback,
   getOnTaskLoadedCallback,
+  getOnTaskResultChangedCallback,
   getOnTaskSubmittedCallback,
   setOnInitCallback as setOnInitCallbackGlobal,
   setOnResultReadyCallback as setOnResultReadyCallbackGlobal,
   setOnTaskLoadedCallback as setOnTaskLoadedCallbackGlobal,
+  setOnTaskResultChangedCallback as setTaskResultCallback,
   setOnTaskSubmittedCallback as setOnTaskSubmittedCallbackGlobal,
 } from "./globals.ts";
 import { getPumpRoomEventMessage } from "./messaging.ts";
-import type { OnTaskResultChangedCallback } from "./types/index.ts";
 import type {
   EnvironmentData,
   OnInitCallback,
   OnResultReadyCallback,
   OnTaskLoadedCallback,
+  OnTaskResultChangedCallback,
   OnTaskSubmittedCallback,
 } from "./types/index.ts";
 
@@ -175,7 +173,7 @@ export function executeOnInitCallback(data: EnvironmentData): void {
   const callback = getOnInitCallback();
   if (callback) {
     // Call the callback, which may return a Promise
-    callback(data);
+    void callback(data);
     // No need to await the Promise as we're not using the result
   }
 }
@@ -194,7 +192,7 @@ export function handleTaskLoadedMessage(event: MessageEvent): void {
   const callback = getOnTaskLoadedCallback();
   if (callback) {
     // Call the callback, which may return a Promise
-    callback(data.payload);
+    void callback(data.payload);
     // No need to await the Promise as we're not using the result
   }
 }
@@ -213,7 +211,7 @@ export function handleTaskSubmittedMessage(event: MessageEvent): void {
   const callback = getOnTaskSubmittedCallback();
   if (callback) {
     // Call the callback, which may return a Promise
-    callback(data.payload);
+    void callback(data.payload);
     // No need to await the Promise as we're not using the result
   }
 }
@@ -232,7 +230,7 @@ export function handleResultReadyMessage(event: MessageEvent): void {
   const callback = getOnResultReadyCallback();
   if (callback) {
     // Call the callback, which may return a Promise
-    callback(data.payload);
+    void callback(data.payload);
     // No need to await the Promise as we're not using the result
   }
 }
@@ -264,5 +262,5 @@ export function setOnTaskResultChangedCallback(callback: OnTaskResultChangedCall
 export function handleTaskResultChangedMessage(event: MessageEvent): void {
   const data = getPumpRoomEventMessage(event, "onTaskResultChanged");
   if (!data) return;
-  getOnTaskResultChangedCallback()?.(data.payload);
+  void getOnTaskResultChangedCallback()?.(data.payload);
 }

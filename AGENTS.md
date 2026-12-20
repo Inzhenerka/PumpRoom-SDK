@@ -56,8 +56,8 @@
 
 ## Validation and build inputs
 
-- Use `bun run check`, `bun run lint` and `bun run format:check` for changed code/configuration.
-  Run relevant tests with `bunx vitest run <test paths>`; `bun run test` runs the full suite with
+- Use `bun check`, `bun lint` and `bun fmt --check` for changed code/configuration.
+  Run relevant tests with `bun test --isolate <test paths>`; `bun run test` runs the full suite with
   coverage. Add tests for meaningful behavior changes, not static cosmetic details.
 - For site or documentation changes run `bun run build-site`. `bun run docs` compiles the TypeDoc
   palette and regenerates its HTML. Use `bun run build` when verifying the full distributable.

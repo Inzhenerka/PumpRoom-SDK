@@ -7,19 +7,17 @@
  * @module Globals
  */
 import type { ApiClient } from "./api-client.ts";
-import { resolveApiBaseUrls, normalizePageUrl } from "./constants.ts";
-import type { OnTaskResultChangedCallback } from "./types/index.ts";
+import { normalizePageUrl, resolveApiBaseUrls } from "./constants.ts";
 import type {
   InstanceContext,
   InternalConfig,
-  PumpRoomConfig,
-  PumpRoomUser,
-} from "./types/index.ts";
-import type {
   OnInitCallback,
   OnResultReadyCallback,
   OnTaskLoadedCallback,
+  OnTaskResultChangedCallback,
   OnTaskSubmittedCallback,
+  PumpRoomConfig,
+  PumpRoomUser,
 } from "./types/index.ts";
 
 /** Internal configuration storage */
@@ -111,7 +109,7 @@ export function setConfig(cfg: PumpRoomConfig): void {
   }
   config = {
     ...rest,
-    apiBaseUrl: apiBaseUrl!,
+    apiBaseUrl,
     fallbackApiBaseUrls,
     cacheUser,
     ...(pageUrl ? { pageUrl } : {}),

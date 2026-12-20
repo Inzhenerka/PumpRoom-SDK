@@ -273,6 +273,7 @@ function defaultUserListener(event: MessageEvent): void {
       type: "setPumpRoomUser",
       payload: user,
     };
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getPumpRoomEventMessage verified the source against iframe.contentWindow.
     (event.source as Window).postMessage(message, event.origin);
   }
 }

@@ -3,17 +3,15 @@
     "target": "es2015",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "declaration": true,
-    "emitDeclarationOnly": true,
     "rootDir": "src",
-    "declarationDir": "dist/types",
-    "outDir": "dist",
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "allowImportingTsExtensions": true,
-    "lib": ["dom", "es2015"]
+    "lib": ["dom", "es2015"],
+    "noEmit": true,
+    "types": []
   },
   "include": ["src/**/*"]
 }

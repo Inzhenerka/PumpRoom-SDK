@@ -261,7 +261,7 @@ remote UI/API available offline.
 
 Requirements:
 
-- Bun >=1.4.5 <2
+- Bun >=1.5.0 <2
 - Git for release commands
 
 `bunfig.toml` runs JavaScript CLIs and their subprocesses with Bun, including tools with Node
@@ -336,7 +336,12 @@ Run unit tests and get a coverage report with the command:
 bun run test
 ```
 
-The HTML report will appear in the `coverage` directory.
+Bun prints coverage in the terminal and writes LCOV to `coverage/lcov.info`.
+To run selected files, use `bun test --isolate tests/messaging.test.ts`.
+
+Run `bun fmt --check`, `bun check` and `bun lint` to verify formatting, types and lint rules.
+`bun run prep` applies formatting and runs both checks. Bun generates the SDK declarations
+in `dist/types` after Vite builds the bundles. TypeDoc uses TypeScript to generate API documentation.
 
 ### Publishing
 

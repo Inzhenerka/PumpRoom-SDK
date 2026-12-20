@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 
 import {
   handleTaskResultChangedMessage,
@@ -30,6 +30,11 @@ const event = (taskResult: TaskResult | null = result): TaskResultData => ({
   taskResult,
 });
 
+// A test launch window may deliberately omit or throw on access to other properties.
+function launchWindow(fields: object): Window {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Minimal SCORM host double.
+  return fields as Window;
+}
 function mockLms(version: ScormVersion = "2004") {
   const values: Record<string, string> = {
     "cmi.core.student_id": "student-42",
@@ -62,12 +67,14 @@ function mockLms(version: ScormVersion = "2004") {
     }).map(([key, fn]) => [prefix + key, fn]),
   );
   const now = vi.fn(() => 0);
-  const launch = Object.assign(new EventTarget(), {
-    [version === "2004" ? "API_1484_11" : "API"]: api,
-    performance: { now },
-    parent: null,
-    opener: null,
-  }) as unknown as Window;
+  const launch = launchWindow(
+    Object.assign(new EventTarget(), {
+      [version === "2004" ? "API_1484_11" : "API"]: api,
+      performance: { now },
+      parent: null,
+      opener: null,
+    }),
+  );
   return {
     launch,
     api,
@@ -401,23 +408,23 @@ describe("SCORM discovery", () => {
   });
   it("finds a parent API or a popup opener and tolerates cross-origin access errors", () => {
     const lms = mockLms();
-    const start = { parent: lms.launch } as Window;
+    const start = launchWindow({ parent: lms.launch });
     expect(discoverApi(start)?.api).toBe(lms.api);
-    const popup = {
+    const popup = launchWindow({
       get parent() {
         throw new Error("SecurityError");
       },
       opener: lms.launch,
-    } as unknown as Window;
+    });
     expect(discoverApi(popup)?.api).toBe(lms.api);
   });
   it("handles cycles, invalid APIs and inaccessible API getters", () => {
-    const start = {
+    const start = launchWindow({
       API: { LMSInitialize: vi.fn() },
       get API_1484_11() {
         throw new Error("SecurityError");
       },
-    } as unknown as Window;
+    });
     Object.assign(start, { parent: start, opener: start });
     expect(discoverApi(start)).toBeNull();
   });

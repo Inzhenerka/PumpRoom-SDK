@@ -1,32 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { initApiClient } from "../src/api-client.ts";
 import { authenticate } from "../src/auth.ts";
-import {
-  isAutoListenerRegistered,
-  registerAutoListener,
-  setConfig,
-  setCurrentUser,
-} from "../src/globals.ts";
+import * as globals from "../src/globals.ts";
 
-// Mock the globals module to control isAutoListenerRegistered
-vi.mock("../src/globals.ts", async () => {
-  const actual = await vi.importActual("../src/globals.ts");
-  return {
-    ...actual,
-    isAutoListenerRegistered: vi.fn(),
-    registerAutoListener: vi.fn(),
-  };
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 beforeEach(() => {
-  setConfig({ apiKey: "key", realm: "test", cacheUser: false });
+  globals.setConfig({ apiKey: "key", realm: "test", cacheUser: false });
   initApiClient("key");
-  vi.restoreAllMocks();
   // Reset current user
-  setCurrentUser(null);
-  // Reset the mock for isAutoListenerRegistered
-  (isAutoListenerRegistered as any).mockReturnValue(false);
+  globals.setCurrentUser(null);
+  vi.spyOn(globals, "isAutoListenerRegistered").mockReturnValue(false);
+  vi.spyOn(globals, "registerAutoListener");
 });
 
 describe("message listener registration", () => {
@@ -52,6 +41,6 @@ describe("message listener registration", () => {
     expect(addEventListenerSpy).toHaveBeenCalledWith("message", expect.any(Function));
 
     // Verify that registerAutoListener was called
-    expect(registerAutoListener).toHaveBeenCalled();
+    expect(globals.registerAutoListener).toHaveBeenCalled();
   });
 });

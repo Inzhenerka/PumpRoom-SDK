@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { getApiClient } from "../src/api-client.ts";
 import { setUser } from "../src/auth.ts";
 import { setOnTaskLoadedCallback } from "../src/callbacks.ts";
-import { mountTask, type MountedTask } from "../src/embed.ts";
-import { getTaskInstances, setCurrentUser } from "../src/globals.ts";
+import { type MountedTask, mountTask } from "../src/embed.ts";
+import { getTaskInstances, setConfig, setCurrentUser } from "../src/globals.ts";
 import { init } from "../src/init.ts";
 import { trustedMessage } from "./test-utils.ts";
 
@@ -51,6 +51,7 @@ beforeEach(() => {
 afterEach(() => {
   mounted.splice(0).forEach((task) => task.destroy());
   document.body.replaceChildren();
+  setConfig({ apiKey: "key", realm: "test" });
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -126,7 +127,10 @@ describe("mountTask", () => {
     );
     expect(anonymousPost).not.toHaveBeenCalled();
     message(first, "getEnvironment");
-    expect(firstPost.mock.calls[1][0].payload.pageURL).not.toBe("https://lms.test/other");
+    expect(firstPost.mock.calls[1][0]).toMatchObject({
+      type: "setEnvironment",
+      payload: { pageURL: expect.not.stringMatching(/^https:\/\/lms\.test\/other$/) as unknown },
+    });
   });
   it("cleans listeners, instances and timers and rejects pending readiness on destroy", async () => {
     const callback = vi.fn();

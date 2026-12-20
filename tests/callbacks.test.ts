@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import {
   executeOnInitCallback,
@@ -53,7 +53,7 @@ describe("callbacks module", () => {
     };
 
     // Create a mock async callback that returns a promise
-    const mockAsyncCallback = vi.fn().mockImplementation(async (context) => {
+    const mockAsyncCallback = vi.fn().mockImplementation(async (context: unknown) => {
       // Simulate async operation
       await new Promise((resolve) => setTimeout(resolve, 10));
       return context;
@@ -136,7 +136,7 @@ describe("callbacks module", () => {
     };
 
     // Create a mock async callback that returns a promise
-    const mockAsyncCallback = vi.fn().mockImplementation(async (payload) => {
+    const mockAsyncCallback = vi.fn().mockImplementation(async (payload: unknown) => {
       // Simulate async operation
       await new Promise((resolve) => setTimeout(resolve, 10));
       return payload;
@@ -234,7 +234,7 @@ describe("callbacks module", () => {
     };
 
     // Create a mock async callback that returns a promise
-    const mockAsyncCallback = vi.fn().mockImplementation(async (payload) => {
+    const mockAsyncCallback = vi.fn().mockImplementation(async (payload: unknown) => {
       // Simulate async operation
       await new Promise((resolve) => setTimeout(resolve, 10));
       return payload;
@@ -340,7 +340,7 @@ describe("callbacks module", () => {
     };
 
     // Create a mock async callback that returns a promise
-    const mockAsyncCallback = vi.fn().mockImplementation(async (payload) => {
+    const mockAsyncCallback = vi.fn().mockImplementation(async (payload: unknown) => {
       // Simulate async operation
       await new Promise((resolve) => setTimeout(resolve, 10));
       return payload;

@@ -23,93 +23,64 @@ PumpRoomSdk.init({
   cacheUser: true,
 });
 
-PumpRoomSdk.setOnInitCallback(async (data) => {
+PumpRoomSdk.setOnInitCallback((data) => {
   console.log("[CB] Instance initialized:", data);
   console.log("[CB] All instances", PumpRoomSdk.getTaskInstances());
 });
 
-PumpRoomSdk.setOnTaskLoadedCallback(async (data) => {
+PumpRoomSdk.setOnTaskLoadedCallback((data) => {
   console.log("[CB] Task loaded:", data);
 });
 
-PumpRoomSdk.setOnTaskSubmittedCallback(async (data) => {
+PumpRoomSdk.setOnTaskSubmittedCallback((data) => {
   console.log("[CB] Task submitted:", data);
 });
 
-PumpRoomSdk.setOnResultReadyCallback(async (data) => {
+PumpRoomSdk.setOnResultReadyCallback((data) => {
   console.log("[CB] Result ready:", data);
 });
 
 // States module testing UI functionality
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
+  void initializeExample().catch((error: unknown) =>
+    console.error("Example initialization failed", error),
+  );
+});
+
+function getControls() {
+  const checkbox1 = document.querySelector<HTMLInputElement>("#checkbox1");
+  const checkbox2 = document.querySelector<HTMLInputElement>("#checkbox2");
+  const textInput = document.querySelector<HTMLInputElement>("#textInput");
+  const sendBtn = document.querySelector<HTMLButtonElement>("#sendBtn");
+  const clearStatesBtn = document.querySelector<HTMLButtonElement>("#clearStatesBtn");
+  if (!checkbox1 || !checkbox2 || !textInput || !sendBtn || !clearStatesBtn) {
+    throw new Error("Missing state controls");
+  }
+  return { checkbox1, checkbox2, textInput, sendBtn, clearStatesBtn };
+}
+
+async function storeState(name: string, value: boolean | string) {
+  try {
+    await PumpRoomSdk.storeStates([{ name, value }]);
+    console.log(`Stored state: ${name} = ${value}`);
+  } catch (error) {
+    console.error("Error storing state", error);
+  }
+}
+
+async function initializeExample() {
   await PumpRoomSdk.authenticate({ identity });
-  console.log("Authentication successful, loading states...");
-  // Load states when page loads
   await loadStates();
-
-  // Get UI elements
-  const checkbox1 = document.getElementById("checkbox1") as HTMLInputElement;
-  const checkbox2 = document.getElementById("checkbox2") as HTMLInputElement;
-  const textInput = document.getElementById("textInput") as HTMLInputElement;
-  const sendBtn = document.getElementById("sendBtn") as HTMLButtonElement;
-  const clearStatesBtn = document.getElementById("clearStatesBtn") as HTMLButtonElement;
-
-  // Define state names
-  const STATE_CHECKBOX1 = "checkbox1State";
-  const STATE_CHECKBOX2 = "checkbox2State";
-  const STATE_TEXT_INPUT = "textInputState";
-
-  // Add event listeners for checkboxes
-  checkbox1.addEventListener("change", async () => {
-    try {
-      await PumpRoomSdk.storeStates([
-        {
-          name: STATE_CHECKBOX1,
-          value: checkbox1.checked,
-        },
-      ]);
-      console.log(`Stored state: ${STATE_CHECKBOX1} = ${checkbox1.checked}`);
-    } catch (error) {
-      console.error(
-        `Error storing state: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
+  const { checkbox1, checkbox2, textInput, sendBtn, clearStatesBtn } = getControls();
+  checkbox1.addEventListener("change", () => {
+    void storeState("checkbox1State", checkbox1.checked);
   });
-
-  checkbox2.addEventListener("change", async () => {
-    try {
-      await PumpRoomSdk.storeStates([
-        {
-          name: STATE_CHECKBOX2,
-          value: checkbox2.checked,
-        },
-      ]);
-      console.log(`Stored state: ${STATE_CHECKBOX2} = ${checkbox2.checked}`);
-    } catch (error) {
-      console.error(
-        `Error storing state: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
+  checkbox2.addEventListener("change", () => {
+    void storeState("checkbox2State", checkbox2.checked);
   });
-
-  // Add event listener for text input and send button
-  sendBtn.addEventListener("click", async () => {
+  sendBtn.addEventListener("click", () => {
     const textValue = textInput.value.trim();
-    if (textValue) {
-      try {
-        await PumpRoomSdk.storeStates([
-          {
-            name: STATE_TEXT_INPUT,
-            value: textValue,
-          },
-        ]);
-        console.log(`Stored state: ${STATE_TEXT_INPUT} = ${textValue}`);
-      } catch (error) {
-        console.error(
-          `Error storing text state: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    }
+    if (textValue) void storeState("textInputState", textValue);
   });
 
   // Дополнительно: обработка нажатия Enter в текстовом поле
@@ -120,9 +91,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Add event listener for clear button
-  clearStatesBtn.addEventListener("click", async () => {
+  clearStatesBtn.addEventListener("click", () => {
+    void clearStates();
+  });
+  async function clearStates() {
     try {
-      await PumpRoomSdk.clearStates([STATE_CHECKBOX1, STATE_CHECKBOX2, STATE_TEXT_INPUT]);
+      await PumpRoomSdk.clearStates(["checkbox1State", "checkbox2State", "textInputState"]);
       console.log("Cleared all states");
 
       // Reset checkboxes and text input
@@ -134,8 +108,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         `Error clearing states: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-  });
-});
+  }
+}
 
 // Helper function to load states
 async function loadStates() {
@@ -161,9 +135,7 @@ async function loadStates() {
 function updateUIFromStates(states: StatesResponse) {
   // Get UI elements
   console.log("Updating UI from states...");
-  const checkbox1 = document.getElementById("checkbox1") as HTMLInputElement;
-  const checkbox2 = document.getElementById("checkbox2") as HTMLInputElement;
-  const textInput = document.getElementById("textInput") as HTMLInputElement;
+  const { checkbox1, checkbox2, textInput } = getControls();
 
   // Find states by name
   const checkbox1State = states.states.find((state) => state.name === "checkbox1State");

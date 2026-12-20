@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { initApiClient } from "../src/api-client.ts";
 import { authenticate, setUser } from "../src/auth.ts";
 import { AUTH_URL, VERIFY_URL } from "../src/constants.ts";
-import { getCurrentUser, getConfig, setConfig, setCurrentUser } from "../src/globals.ts";
+import { getConfig, getCurrentUser, setConfig, setCurrentUser } from "../src/globals.ts";
 import { init } from "../src/init.ts";
 import { getTestFrame, setupSdk, trustedMessage } from "./test-utils.ts";
 
@@ -44,10 +44,10 @@ describe("authenticate", () => {
     });
     expect(fetch).toHaveBeenCalledWith(
       AUTH_URL,
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) as unknown }),
     );
     abort.abort();
-    expect(vi.mocked(fetch).mock.calls[0]![1]!.signal!.aborted).toBe(true);
+    expect(vi.mocked(fetch).mock.calls[0][1]!.signal!.aborted).toBe(true);
     finish({ ok: true, json: async () => ({ uid: "late", token: "late", is_admin: false }) });
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
     expect(getCurrentUser()).toBeNull();
@@ -67,7 +67,7 @@ describe("authenticate", () => {
     await authenticate({ identity: { provider: "lms", id: "student" }, signal: abort.signal });
     expect(fetch).toHaveBeenCalledWith(
       VERIFY_URL,
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) as unknown }),
     );
   });
   it("requests auth endpoint", async () => {
@@ -259,7 +259,7 @@ describe("setUser", () => {
 
     await setUser(userInput);
 
-    const cachedUser = JSON.parse(localStorage.getItem("pumproomUser") || "{}");
+    const cachedUser: unknown = JSON.parse(localStorage.getItem("pumproomUser") || "{}");
     expect(cachedUser).toEqual({ ...userInput, is_admin: false });
   });
 });
@@ -375,7 +375,7 @@ describe("identity-bound cache migration", () => {
       expect(fetch).toHaveBeenCalledWith(
         AUTH_URL,
         expect.objectContaining({
-          body: expect.stringContaining(identity.id),
+          body: expect.stringContaining(identity.id) as unknown,
         }),
       );
       expect(JSON.parse(localStorage.getItem("pumproomUser")!)).toEqual(
@@ -424,7 +424,7 @@ describe("identity-bound cache migration", () => {
       `${backup}/integration/verify_token`,
     ]);
     await authenticate({ identity });
-    expect(vi.mocked(fetch).mock.calls[2]![0]).toBe(`${backup}/integration/verify_token`);
+    expect(vi.mocked(fetch).mock.calls[2][0]).toBe(`${backup}/integration/verify_token`);
   });
 
   it("does not reuse cloud credentials with a custom API", async () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import {
   EXTERNAL_COURSE_STORAGE_PREFIX,
@@ -18,13 +18,13 @@ import {
 import { StateDataType, type StateOutput } from "../src/types/index.ts";
 import * as utils from "../src/utils.ts";
 
-// Mock getCurrentNormalizedUrl to avoid window dependency
-vi.mock("../src/utils.ts", () => ({
-  getCurrentNormalizedUrl: vi.fn().mockReturnValue("http://localhost/test-page"),
-}));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 beforeEach(() => {
-  vi.restoreAllMocks();
+  vi.spyOn(utils, "getCurrentNormalizedUrl").mockReturnValue("http://localhost/test-page");
   if (typeof localStorage !== "undefined") {
     localStorage.clear();
   }
@@ -43,13 +43,20 @@ describe("storage", () => {
     });
 
     it("handles JSON parse error", () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
       localStorage.setItem("pumproomUser", "{bad json");
       expect(retrieveData(USER_STORAGE_KEY)).toBeNull();
+      expect(log).toHaveBeenCalledWith(
+        "Cache read error",
+        expect.objectContaining({ name: "SyntaxError" }),
+      );
     });
 
     it("ignores storage failures", () => {
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-        throw new Error("fail");
+      vi.stubGlobal("localStorage", {
+        setItem() {
+          throw new Error("fail");
+        },
       });
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       const user = { uid: "u", token: "t", is_admin: false };
@@ -99,8 +106,8 @@ describe("storage", () => {
       const key1 = generateStateKey("state1", userId);
       const key2 = generateStateKey("state2", userId);
 
-      const savedState1 = JSON.parse(localStorage.getItem(key1) || "");
-      const savedState2 = JSON.parse(localStorage.getItem(key2) || "");
+      const savedState1: unknown = JSON.parse(localStorage.getItem(key1) || "");
+      const savedState2: unknown = JSON.parse(localStorage.getItem(key2) || "");
 
       expect(savedState1).toEqual(states[0]);
       expect(savedState2).toEqual(states[1]);
@@ -131,8 +138,10 @@ describe("storage", () => {
     });
 
     it("handles localStorage errors when saving", () => {
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-        throw new Error("fail");
+      vi.stubGlobal("localStorage", {
+        setItem() {
+          throw new Error("fail");
+        },
       });
       vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
@@ -146,8 +155,10 @@ describe("storage", () => {
     });
 
     it("handles localStorage errors when retrieving", () => {
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-        throw new Error("fail");
+      vi.stubGlobal("localStorage", {
+        getItem() {
+          throw new Error("fail");
+        },
       });
       vi.spyOn(console, "warn").mockImplementation(() => undefined);
 

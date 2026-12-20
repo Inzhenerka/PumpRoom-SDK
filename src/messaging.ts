@@ -81,12 +81,11 @@ export function getPumpRoomEventMessage<T extends PumpRoomMessageType>(
       return null;
     }
   } else if (!isTrustedMessage(event)) return null;
-  // Basic validation of the message
-  if (!event.data || typeof event.data !== "object") return null;
-  if (event.data.service !== "pumproom") return null;
-  if (!event.data.type || typeof event.data.type !== "string") return null;
-  // If target_type is specified, only return messages of that type
-  if (target_type && event.data.type !== target_type) return null;
-  // Return the message with the appropriate type
-  return event.data as MessageReturnType<T>;
+  const data: unknown = event.data;
+  if (!data || typeof data !== "object") return null;
+  if (!("service" in data) || data.service !== "pumproom") return null;
+  if (!("type" in data) || !data.type || typeof data.type !== "string") return null;
+  if (target_type && data.type !== target_type) return null;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- The trusted iframe defines the payload for each message type.
+  return data as MessageReturnType<T>;
 }

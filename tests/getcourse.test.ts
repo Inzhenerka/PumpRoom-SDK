@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { authenticate } from "../src/auth.ts";
 import { AUTH_URL } from "../src/constants.ts";
@@ -31,8 +31,8 @@ describe("GetCourse UID validation", () => {
     vi.stubGlobal("fetch", vi.fn());
 
     await expect(
-      // id omitted entirely
-      authenticate({ identity: { provider: "lms" } as any }),
+      // @ts-expect-error - Exercise missing id validation for JavaScript callers.
+      authenticate({ identity: { provider: "lms" } }),
     ).rejects.toThrow("GetCourse UID validation failed");
 
     expect(alertSpy).toHaveBeenCalledWith(ALERT_MSG);

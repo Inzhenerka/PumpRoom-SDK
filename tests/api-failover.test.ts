@@ -1,16 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { ApiClient, getApiClient } from "../src/api-client.ts";
 import { authenticate } from "../src/auth.ts";
-import { getConfig, setConfig, setApiClientInstance } from "../src/globals.ts";
+import { getConfig, setApiClientInstance, setConfig } from "../src/globals.ts";
 import { init } from "../src/init.ts";
 
 const user = { uid: "1", token: "token", is_admin: false };
 const primary = "https://primary.example/api";
 const backup = "https://backup.example/api";
 const success = () => new Response(JSON.stringify({ is_valid: true, is_admin: false }));
-const fetchMock = vi.fn<typeof fetch>();
-const addresses = () => fetchMock.mock.calls.map(([url]) => String(url));
+const fetchMock = vi.fn<(url: string, options: RequestInit) => Promise<Response>>();
+const addresses = () => fetchMock.mock.calls.map(([url]) => url);
 
 beforeEach(() => {
   setApiClientInstance(null);
@@ -45,8 +45,8 @@ describe("API failover", () => {
       "https://pumproom-api.inzhenerka-cloud.com/integration/verify_token",
       "https://pumproom-api.inzhenerka-cloud.com/tracker/set_states",
     ]);
-    expect(fetchMock.mock.calls[0]![1]!.body).toEqual(fetchMock.mock.calls[1]![1]!.body);
-    expect(fetchMock.mock.calls[1]![1]!.headers).toEqual({
+    expect(fetchMock.mock.calls[0][1].body).toEqual(fetchMock.mock.calls[1][1].body);
+    expect(fetchMock.mock.calls[1][1].headers).toEqual({
       "Content-Type": "application/json",
       "X-API-KEY": "key",
     });
@@ -60,7 +60,7 @@ describe("API failover", () => {
       fetchMock.mockRejectedValue(new TypeError("offline"));
       await expect(client.verifyToken(user, "realm")).rejects.toThrow("offline");
       expect(addresses()).toEqual([`${url}/integration/verify_token`]);
-      expect(fetchMock.mock.calls[0]![1]!.signal).toBeUndefined();
+      expect(fetchMock.mock.calls[0][1].signal).toBeUndefined();
     },
   );
 
@@ -133,7 +133,7 @@ describe("API failover", () => {
       `${primary}/integration/authenticate`,
       `${backup}/integration/authenticate`,
     ]);
-    expect(fetchMock.mock.calls[0]![1]!.body).toEqual(fetchMock.mock.calls[1]![1]!.body);
+    expect(fetchMock.mock.calls[0][1].body).toEqual(fetchMock.mock.calls[1][1].body);
   });
 
   it.each([400, 401, 403, 429, 500])(
@@ -166,7 +166,7 @@ describe("API failover", () => {
   it("does not retry malformed JSON or change the active address", async () => {
     const client = new ApiClient("key", primary, [backup]);
     fetchMock.mockResolvedValueOnce(new Response("invalid json"));
-    await expect(client.verifyToken(user, "realm")).rejects.toBeInstanceOf(SyntaxError);
+    await expect(client.verifyToken(user, "realm")).rejects.toMatchObject({ name: "SyntaxError" });
     fetchMock.mockResolvedValueOnce(success());
     await client.verifyToken(user, "realm");
     expect(addresses()).toEqual([
@@ -191,7 +191,15 @@ describe("API failover", () => {
     fetchMock.mockImplementationOnce(
       (_url, options) =>
         new Promise((_resolve, reject) => {
-          options!.signal!.addEventListener("abort", () => reject(options!.signal!.reason));
+          const signal = options.signal!;
+          signal.addEventListener("abort", () => {
+            const reason: unknown = signal.reason;
+            reject(
+              reason instanceof Error || reason instanceof DOMException
+                ? reason
+                : new Error("Aborted", { cause: reason }),
+            );
+          });
         }),
     );
     const request = client.verifyToken(user, "realm", controller.signal);
@@ -206,16 +214,22 @@ describe("API failover", () => {
   it("includes reading the response body in the failover timeout and clears timers", async () => {
     vi.useFakeTimers();
     const client = new ApiClient("key", primary, [backup]);
-    fetchMock.mockImplementationOnce(
-      async (_url, options) =>
-        ({
-          ok: true,
-          json: () =>
-            new Promise((_resolve, reject) => {
-              options!.signal!.addEventListener("abort", () => reject(options!.signal!.reason));
-            }),
-        }) as Response,
-    );
+    fetchMock.mockImplementationOnce(async (_url, options) => {
+      const response = success();
+      response.json = () =>
+        new Promise((_resolve, reject) => {
+          const signal = options.signal!;
+          signal.addEventListener("abort", () => {
+            const reason: unknown = signal.reason;
+            reject(
+              reason instanceof Error || reason instanceof DOMException
+                ? reason
+                : new Error("Aborted", { cause: reason }),
+            );
+          });
+        });
+      return response;
+    });
     fetchMock.mockResolvedValueOnce(success());
     const request = client.verifyToken(user, "realm");
     await vi.advanceTimersByTimeAsync(10000);
@@ -256,7 +270,7 @@ describe("API failover", () => {
     const controller = new AbortController();
     fetchMock.mockResolvedValueOnce(success());
     await client.verifyToken(user, "realm", controller.signal);
-    expect(fetchMock.mock.calls[0]![1]!.signal).toBe(controller.signal);
+    expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal);
   });
 
   it("authenticates through the backup and keeps it after reinitialization", async () => {
@@ -304,8 +318,8 @@ describe("API failover", () => {
   it.each([
     { apiKey: "new-key" },
     { apiBaseUrl: "https://new-primary.example/api" },
-    { fallbackApiBaseUrls: ["https://new-backup.example/api"] },
-    { fallbackApiBaseUrls: [] },
+    { fallbackApiBaseUrls: ["https://new-backup.example/api"] as string[] },
+    { fallbackApiBaseUrls: [] as string[] },
   ])("starts at the primary when API configuration changes: %j", async (changes) => {
     const config = {
       apiKey: "key",
@@ -320,7 +334,7 @@ describe("API failover", () => {
     init({ ...config, ...changes });
     await getApiClient().verifyToken(user, "realm");
     expect(addresses()[2]).toBe(`${changes.apiBaseUrl ?? primary}/integration/verify_token`);
-    expect(fetchMock.mock.calls[2]![1]!.headers).toMatchObject({
+    expect(fetchMock.mock.calls[2][1].headers).toMatchObject({
       "X-API-KEY": changes.apiKey ?? "key",
     });
   });

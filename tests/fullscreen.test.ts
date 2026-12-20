@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { setFullscreenListener } from "../src/fullscreen.ts";
 import { enforceIframeHeight } from "../src/iframe.ts";
 import { trustedMessage } from "./test-utils.ts";
 
+const scrollToMock = vi.fn();
 beforeEach(() => {
   // reset listeners
-  (window as any).scrollTo = vi.fn();
+  window.scrollTo = scrollToMock;
+  scrollToMock.mockClear();
 });
 
 describe("fullscreen helpers", () => {
@@ -25,7 +27,7 @@ describe("fullscreen helpers", () => {
     });
     window.dispatchEvent(event);
 
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 120, left: 0, behavior: "instant" });
+    expect(scrollToMock).toHaveBeenCalledWith({ top: 120, left: 0, behavior: "instant" });
   });
 
   it("enforces iframe minimal height", () => {

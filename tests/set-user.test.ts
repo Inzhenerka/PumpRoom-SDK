@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { setUser } from "../src/auth.ts";
 import { VERIFY_URL } from "../src/constants.ts";

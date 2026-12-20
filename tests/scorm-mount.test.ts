@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 
-import { authenticate } from "../src/auth.ts";
-import { getApiClientInstance, setApiClientInstance } from "../src/globals.ts";
-import { mountScormTask, type MountedScormTask } from "../src/scorm/mount.ts";
+import * as auth from "../src/auth.ts";
+import { getApiClientInstance, setApiClientInstance, setConfig } from "../src/globals.ts";
+import { type MountedScormTask, mountScormTask } from "../src/scorm/mount.ts";
 
-vi.mock("../src/auth.ts", () => ({ authenticate: vi.fn() }));
+const actualAuthenticate = auth.authenticate;
 const options = {
   apiKey: "key",
   realm: "school",
@@ -30,8 +30,8 @@ beforeEach(() => {
   api = {
     Initialize: vi.fn(() => "true"),
     Terminate: vi.fn(() => "true"),
-    GetValue: vi.fn((field) => values[field] ?? ""),
-    SetValue: vi.fn((field, value) => {
+    GetValue: vi.fn((field: string) => values[field] ?? ""),
+    SetValue: vi.fn((field: string, value: string) => {
       values[field] = value;
       return "true";
     }),
@@ -40,16 +40,18 @@ beforeEach(() => {
     GetErrorString: vi.fn(() => "Error"),
   };
   Object.assign(window, { API_1484_11: api });
-  vi.mocked(authenticate).mockResolvedValue(user);
+  vi.spyOn(auth, "authenticate").mockResolvedValue(user);
   container = document.createElement("div");
   document.body.append(container);
 });
 afterEach(() => {
   mounted?.destroy();
   mounted = undefined;
-  delete (window as unknown as Record<string, unknown>).API_1484_11;
+  setConfig({ apiKey: "key", realm: "test" });
+  Reflect.deleteProperty(window, "API_1484_11");
   document.body.replaceChildren();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 function send(type: string, extra = {}) {
@@ -70,7 +72,7 @@ it("authenticates before mounting and forwards saved results to the LMS", async 
   const pending = mountScormTask(container, options);
   expect(container.querySelector("iframe")).toBeNull();
   await Promise.resolve();
-  expect(authenticate).toHaveBeenCalledWith({
+  expect(auth.authenticate).toHaveBeenCalledWith({
     identity: { provider: "lms", id: "lms:student%3A42", name: "Student" },
   });
   send("onTaskLoaded");
@@ -100,7 +102,9 @@ it("supports an existing identity mapping", async () => {
   await Promise.resolve();
   send("onTaskLoaded");
   mounted = await pending;
-  expect(authenticate).toHaveBeenCalledWith({ identity: { provider: "lms", id: "student:42" } });
+  expect(auth.authenticate).toHaveBeenCalledWith({
+    identity: { provider: "lms", id: "student:42" },
+  });
 });
 it("forwards embedding callbacks and reports to the LMS before the result callback", async () => {
   const onInit = vi.fn();
@@ -144,7 +148,7 @@ it("forwards embedding callbacks and reports to the LMS before the result callba
     expect(callback).toHaveBeenCalledOnce();
 });
 it("keeps result callbacks available after LMS failure and reports async callback errors", async () => {
-  const onError = vi.fn();
+  const onError = vi.fn<(error: Error) => void>();
   const callbackError = new Error("Callback failed");
   const onTaskResultChanged = vi.fn(async () => {
     throw callbackError;
@@ -172,14 +176,14 @@ it("keeps result callbacks available after LMS failure and reports async callbac
   expect(container.querySelector("iframe")).toBe(mounted.iframe);
 });
 it("terminates without creating an iframe when authentication fails", async () => {
-  vi.mocked(authenticate).mockRejectedValueOnce(new Error("Auth failed"));
+  vi.mocked(auth.authenticate).mockRejectedValueOnce(new Error("Auth failed"));
   await expect(mountScormTask(container, options)).rejects.toThrow("Auth failed");
   expect(container.children).toHaveLength(0);
   expect(api.Terminate).toHaveBeenCalledOnce();
 });
 it("does not mount after cancellation during authentication", async () => {
   let resolve!: (value: typeof user) => void;
-  vi.mocked(authenticate).mockReturnValueOnce(
+  vi.mocked(auth.authenticate).mockReturnValueOnce(
     new Promise((done) => {
       resolve = done;
     }),
@@ -193,7 +197,7 @@ it("does not mount after cancellation during authentication", async () => {
   expect(api.Terminate).toHaveBeenCalledOnce();
 });
 it("cleans up the iframe and SCORM session on readiness timeout", async () => {
-  const onError = vi.fn();
+  const onError = vi.fn<(error: Error) => void>();
   const pending = mountScormTask(container, { ...options, onError });
   const rejected = expect(pending).rejects.toThrow("timed out");
   await Promise.resolve();
@@ -205,9 +209,9 @@ it("cleans up the iframe and SCORM session on readiness timeout", async () => {
 it("requires a real LMS and matching realm", async () => {
   await expect(mountScormTask(container, { ...options, realm: "other" })).rejects.toThrow("realm");
   expect(api.Initialize).not.toHaveBeenCalled();
-  delete (window as unknown as Record<string, unknown>).API_1484_11;
+  Reflect.deleteProperty(window, "API_1484_11");
   await expect(mountScormTask(container, options)).rejects.toThrow("not accessible");
-  expect(authenticate).not.toHaveBeenCalled();
+  expect(auth.authenticate).not.toHaveBeenCalled();
 });
 
 it("forwards on-premises backup addresses to the SDK client", async () => {
@@ -236,8 +240,7 @@ it("forwards on-premises backup addresses to the SDK client", async () => {
 });
 
 it("closes SCORM only after authentication fails on every address", async () => {
-  const actual = await vi.importActual<typeof import("../src/auth.ts")>("../src/auth.ts");
-  vi.mocked(authenticate).mockImplementation(actual.authenticate);
+  vi.mocked(auth.authenticate).mockImplementation(actualAuthenticate);
   const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("Primary unavailable"));
   vi.stubGlobal("fetch", fetchMock);
   try {
@@ -257,8 +260,7 @@ it("closes SCORM only after authentication fails on every address", async () => 
 });
 
 it("starts SCORM through a backup within the original session", async () => {
-  const actual = await vi.importActual<typeof import("../src/auth.ts")>("../src/auth.ts");
-  vi.mocked(authenticate).mockImplementation(actual.authenticate);
+  vi.mocked(auth.authenticate).mockImplementation(actualAuthenticate);
   const fetchMock = vi
     .fn<typeof fetch>()
     .mockRejectedValueOnce(new TypeError("Primary unavailable"))
@@ -279,7 +281,7 @@ it("starts SCORM through a backup within the original session", async () => {
       "https://primary.example/api/integration/authenticate",
       "https://backup.example/api/integration/authenticate",
     ]);
-    expect(authenticate).toHaveBeenCalledTimes(1);
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
   } finally {
     vi.unstubAllGlobals();
   }
