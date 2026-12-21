@@ -1,6 +1,6 @@
 {
   "name": "pumproom-sdk",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "description": "Lightweight SDK for integrating Learning Management Systems with PumpRoom platform",
   "keywords": [
     "ai",
