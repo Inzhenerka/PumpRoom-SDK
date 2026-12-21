@@ -343,15 +343,17 @@ export class ApiClient {
    * The backend enrolls the learner in the course the page belongs to. Repeating the report is safe.
    *
    * @param user - The authenticated user
+   * @param finished - Whether the learner finished the lesson; omitted to keep the backend default
    * @throws Error if the request fails or the current URL is unavailable
    * @internal
    */
-  async visitPage(user: PumpRoomUser): Promise<void> {
+  async visitPage(user: PumpRoomUser, finished?: boolean): Promise<void> {
     const url = getCurrentNormalizedUrl();
     if (!url) {
       throw new Error("Current URL is not available");
     }
-    const body: PageVisitInput = { user, url };
+    // An omitted value is left out of the request, so the backend default applies.
+    const body: PageVisitInput = { user, url, finished };
     await this.request<null>(VISIT_PAGE_URL, body, "Page visit error", true);
   }
 }

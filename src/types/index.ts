@@ -242,6 +242,8 @@ export interface PageVisitInput {
   user: PumpRoomUser;
   /** Opened page URL */
   url: string;
+  /** Whether the learner finished the lesson of the page; the backend assumes `true` when omitted */
+  finished?: boolean;
 }
 
 /**

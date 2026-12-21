@@ -12,11 +12,30 @@ import { getApiClient } from "./api-client.ts";
 import { getCurrentUser } from "./globals.ts";
 
 /**
+ * Options for {@link visitPage}
+ *
+ * @category Courses
+ * @experimental
+ */
+export interface VisitPageOptions {
+  /**
+   * Whether the user finished the lesson of the page
+   *
+   * By default the opening finishes the lesson. Pass `false` to record the opening only, then call
+   * `visitPage({ finished: true })` later, for example at the end of the lesson text.
+   * A finished lesson stays finished.
+   */
+  finished?: boolean;
+}
+
+/**
  * Reports that the current user opened the current page
  *
- * PumpRoom enrolls the user in the course the page belongs to and records the opened lesson.
- * A page outside of any course is ignored. Repeating the report is safe.
+ * PumpRoom enrolls the user in the course the page belongs to and records the opened lesson,
+ * which counts as finished unless `finished: false` is passed. A page outside of any course is ignored.
+ * Repeating the report is safe.
  *
+ * @param options - Whether the opening finishes the lesson
  * @throws Error if the SDK is not initialized, the user is not authenticated or the request fails
  *
  * @category Courses
@@ -27,10 +46,10 @@ import { getCurrentUser } from "./globals.ts";
  * visitPage().catch((error) => console.warn('Page visit was not recorded', error));
  * ```
  */
-export async function visitPage(): Promise<void> {
+export async function visitPage(options: VisitPageOptions = {}): Promise<void> {
   const currentUser = getCurrentUser();
   if (!currentUser) {
     throw new Error("User is not authenticated");
   }
-  await getApiClient().visitPage(currentUser);
+  await getApiClient().visitPage(currentUser, options.finished);
 }

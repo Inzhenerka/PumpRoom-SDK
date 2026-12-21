@@ -28,6 +28,15 @@ describe("visitPage", () => {
     expect(requestBody(init?.body)).toEqual({ user: mockUser, url: PAGE_URL });
   });
 
+  it.each([false, true])("passes finished: %p when the page says it", async (finished) => {
+    await visitPage({ finished });
+    expect(requestBody(fetchMock.mock.calls[0][1]?.body)).toEqual({
+      user: mockUser,
+      url: PAGE_URL,
+      finished,
+    });
+  });
+
   it("needs an authenticated user", async () => {
     setCurrentUser(null);
     await expect(visitPage()).rejects.toThrow("User is not authenticated");
