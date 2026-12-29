@@ -16,6 +16,7 @@ export type PumpRoomMessageType =
   | "toggleFullscreen"
   | "setPumpRoomUser"
   | "getPumpRoomUser"
+  | "getLesson"
   | "setPrompt"
   | "getStatus"
   | "reportStatus"
@@ -96,6 +97,15 @@ export interface GetPumpRoomUserMessage extends PumproomMessage {
 }
 
 /**
+ * Request of an AI chat for the lesson around it, sent before every question. The lesson, or null,
+ * goes back through the port of the message: a late answer cannot be taken for the next one.
+ */
+export interface GetLessonMessage extends PumproomMessage {
+  type: "getLesson";
+  payload: EnvironmentData;
+}
+
+/**
  * Message for setting a text prompt inside the iframe.
  */
 export interface SetPromptMessage extends PumproomMessage {
@@ -165,21 +175,23 @@ export type MessageReturnType<T extends PumpRoomMessageType> = T extends "toggle
         ? SetPumpRoomUserMessage
         : T extends "getPumpRoomUser"
           ? GetPumpRoomUserMessage
-          : T extends "setPrompt"
-            ? SetPromptMessage
-            : T extends "getStatus"
-              ? GetStatusMessage
-              : T extends "reportStatus"
-                ? ReportStatusMessage
-                : T extends "onTaskLoaded"
-                  ? OnTaskLoadedMessage
-                  : T extends "onTaskSubmitted"
-                    ? OnTaskSubmittedMessage
-                    : T extends "onResultReady"
-                      ? OnResultReadyMessage
-                      : T extends "onTaskResultChanged"
-                        ? OnTaskResultChangedMessage
-                        : PumproomMessage;
+          : T extends "getLesson"
+            ? GetLessonMessage
+            : T extends "setPrompt"
+              ? SetPromptMessage
+              : T extends "getStatus"
+                ? GetStatusMessage
+                : T extends "reportStatus"
+                  ? ReportStatusMessage
+                  : T extends "onTaskLoaded"
+                    ? OnTaskLoadedMessage
+                    : T extends "onTaskSubmitted"
+                      ? OnTaskSubmittedMessage
+                      : T extends "onResultReady"
+                        ? OnResultReadyMessage
+                        : T extends "onTaskResultChanged"
+                          ? OnTaskResultChangedMessage
+                          : PumproomMessage;
 
 export interface OnTaskResultChangedMessage extends PumproomMessage {
   type: "onTaskResultChanged";

@@ -103,6 +103,38 @@ init({
 When omitted, the SDK uses `window.location.href`. Query parameters and fragments are removed in
 both cases.
 
+## Lesson for AI chats
+
+An AI chat embedded in a lesson can read the lesson together with the learner's question. Pass
+`getLessonContext` to `init()`:
+
+```ts
+init({
+  apiKey: "...",
+  realm: "...",
+  getLessonContext: ({ taskName }) =>
+    taskName === "chat"
+      ? {
+          title: document.title,
+          text: document.querySelector<HTMLElement>("article")!.innerText,
+          course: {
+            title: "SQL basics",
+            program: [{ title: "Queries", lessons: ["SELECT", "WHERE"] }],
+          },
+        }
+      : null,
+});
+```
+
+The function runs for every question, so the chat sees the page as it is at that moment. It may
+return a promise; the chat waits for about three seconds and then answers without the lesson. Return
+`null` when there is no lesson to give. Only chats and AI helpers ask for it, never graded tasks.
+
+Markdown keeps code and headings readable for the model; plain text works too. Leave out what the
+learner should not see yet, such as closed parts and hidden answers: the chat may retell anything it
+receives. It is given the first 60,000 characters of the text, and a course program over
+10,000 characters is left out.
+
 ## Managed task embedding
 
 `mountTask()` creates one iframe and owns its event handlers and lifetime. It does not

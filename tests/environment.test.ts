@@ -24,7 +24,12 @@ describe("environment helpers", () => {
       {
         service: "pumproom",
         type: "setEnvironment",
-        payload: { pageURL: "http://localhost/test-page", sdkVersion: "1.0.0", context: null },
+        payload: {
+          pageURL: "http://localhost/test-page",
+          sdkVersion: "1.0.0",
+          context: null,
+          hasLessonContext: false,
+        },
       },
       "https://pumproom.inzhenerka-cloud.com",
     );
@@ -51,7 +56,12 @@ describe("environment helpers", () => {
       {
         service: "pumproom",
         type: "setEnvironment",
-        payload: { pageURL: "http://localhost/test-page", sdkVersion: "2.0.0", context: null },
+        payload: {
+          pageURL: "http://localhost/test-page",
+          sdkVersion: "2.0.0",
+          context: null,
+          hasLessonContext: false,
+        },
       },
       "https://pumproom.inzhenerka-cloud.com",
     );

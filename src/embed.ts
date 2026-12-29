@@ -6,6 +6,7 @@ import {
   registerTaskInstance,
   unregisterTaskInstance,
 } from "./globals.ts";
+import { answerLessonRequest } from "./lesson-context.ts";
 import {
   getPumpRoomEventMessage,
   registerManagedFrame,
@@ -171,6 +172,11 @@ export function mountTask(container: HTMLElement, options: MountTaskOptions): Mo
           { service: "pumproom", type: "setPumpRoomUser", payload: credentials },
           url.origin,
         );
+      return;
+    }
+    const lessonRequest = getPumpRoomEventMessage(event, "getLesson", scope);
+    if (lessonRequest) {
+      void answerLessonRequest(event, lessonRequest, config?.getLessonContext);
       return;
     }
     const loaded = getPumpRoomEventMessage(event, "onTaskLoaded", scope);

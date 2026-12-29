@@ -4,6 +4,7 @@ import { setEnvironmentListener } from "./environment.ts";
 import { setFullscreenListener } from "./fullscreen.ts";
 import { getConfig, setConfig } from "./globals.ts";
 import { enforceIframeHeight } from "./iframe.ts";
+import { setLessonListener } from "./lesson-context.ts";
 import type { PumpRoomConfig } from "./types/index.ts";
 
 /**
@@ -18,6 +19,7 @@ export function init(cfg: PumpRoomConfig): void {
   initApiClient(config.apiKey, config.apiBaseUrl, config.fallbackApiBaseUrls);
   setFullscreenListener();
   setEnvironmentListener();
+  setLessonListener();
   setTaskListener();
   if (cfg.minHeight) enforceIframeHeight(cfg.minHeight);
 }

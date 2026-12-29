@@ -11,6 +11,8 @@
  *  Functions for setting up event handlers and callback functions that respond to SDK lifecycle events.
  * @categoryDescription Tasks
  *  Task embedding, mounted iframe handles, settings and task instance information.
+ * @categoryDescription Lesson context
+ *  Lesson of the page that embedded AI chats read together with a question.
  * @categoryDescription SCORM
  *  LMS launch, mounted SCO handles, learner identity and SCORM session management.
  * @categoryDescription States
@@ -46,11 +48,15 @@ export { clearStates, fetchStates, getRegisteredStates, storeStates } from "./st
 export type {
   AuthenticateOptions,
   CompletionStatus,
+  CourseContext,
+  CourseSectionContext,
   ExternalCourseDataCallback,
   ExternalCourseDataOutput,
   EnvironmentData,
+  GetLessonContext,
   IdentityProviderType,
   InstanceContext,
+  LessonContext,
   LMSContext,
   LMSContextAPI,
   LMSIdentityInput,

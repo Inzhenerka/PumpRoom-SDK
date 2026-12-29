@@ -28,6 +28,8 @@ export interface PumpRoomEnvironment {
   sdkVersion: string;
   /** LMS context information */
   context: LMSContext | null;
+  /** Whether AI chats can ask the page for its lesson */
+  hasLessonContext: boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ export function buildEnvironment(): PumpRoomEnvironment {
     pageURL: pageURL,
     sdkVersion: getVersion(),
     context: config?.context || null,
+    hasLessonContext: !!config?.getLessonContext,
   };
 }
 

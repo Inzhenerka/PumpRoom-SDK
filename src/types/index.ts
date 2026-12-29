@@ -346,6 +346,62 @@ export interface LoadExternalCourseDataOutput {
 export type ExternalCourseDataCallback = (data: LoadExternalCourseDataOutput) => void;
 
 /**
+ * Lessons of a course section, by their titles
+ *
+ * @public
+ * @category Lesson context
+ */
+export interface CourseSectionContext {
+  /** Section title, or null for lessons outside sections */
+  title: string | null;
+  /** Lesson titles in the order of the course */
+  lessons: string[];
+}
+
+/**
+ * Course of a lesson with its program
+ *
+ * @public
+ * @category Lesson context
+ */
+export interface CourseContext {
+  /** Course title */
+  title: string;
+  /** Lessons by section, in the order of the course */
+  program: CourseSectionContext[];
+}
+
+/**
+ * Lesson that an AI chat reads together with the learner's question
+ *
+ * @public
+ * @category Lesson context
+ */
+export interface LessonContext {
+  /** Lesson title */
+  title: string;
+  /**
+   * Lesson text, preferably Markdown. Give only what the learner may see now: leave out closed
+   * parts and hidden answers. The chat receives the first 60,000 characters.
+   */
+  text: string;
+  /** Course of the lesson with its program, if known */
+  course?: CourseContext | null;
+}
+
+/**
+ * Returns the lesson as it is at the moment of the question, or null to answer without it.
+ * The chat waits for about three seconds and then goes on without the lesson.
+ *
+ * @param instanceContext - The task that asks, to serve only some of the chats on the page
+ * @public
+ * @category Lesson context
+ */
+export type GetLessonContext = (
+  instanceContext: InstanceContext,
+) => LessonContext | null | Promise<LessonContext | null>;
+
+/**
  * Configuration for initializing the SDK
  *
  * This interface defines the configuration options that can be passed
@@ -395,6 +451,11 @@ export interface PumpRoomConfig {
    * sent to the API with relevant requests.
    */
   context?: LMSContext;
+  /**
+   * Gives AI chats embedded in the page the lesson around them, so the learner can ask about "this
+   * example". Called for every question; only a chat or an AI helper asks for it.
+   */
+  getLessonContext?: GetLessonContext;
 }
 
 /**
@@ -431,6 +492,8 @@ export interface InternalConfig {
    * sent to the API with relevant requests.
    */
   context?: LMSContext;
+  /** Provides the lesson of the page to its AI chats. */
+  getLessonContext?: GetLessonContext;
 }
 
 /**
