@@ -128,7 +128,7 @@ init({
 
 The function runs for every question, so the chat sees the page as it is at that moment. It may
 return a promise; the chat waits for about three seconds and then answers without the lesson. Return
-`null` when there is no lesson to give. Only chats and AI helpers ask for it, never graded tasks.
+`null` when there is no lesson to give. Only the course companion chat and AI helpers ask for it, never graded tasks.
 
 Markdown keeps code and headings readable for the model; plain text works too. Leave out what the
 learner should not see yet, such as closed parts and hidden answers: the chat may retell anything it
