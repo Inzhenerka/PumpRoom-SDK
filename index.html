@@ -385,10 +385,9 @@ setUser({ uid: 'UID', token: 'TOKEN' }); // Данные полученные о
             <div class="bg-body border-start border-3 border-secondary px-3 py-2 mb-4">
               <p class="fw-semibold mb-1">Миграция на v2</p>
               <p class="small text-body-secondary mb-2">
-                Версия v1 больше не получает обновлений и исправлений. Существующие интеграции с
-                закреплённой ссылкой на v1 пока продолжат работать, но для новых подключений и
-                дальнейших обновлений используйте SDK v2. Псевдоним <code>latest</code> теперь
-                указывает на v2.
+                SDK v1 больше не поддерживается и не работает с текущим PumpRoom API: вход учеников
+                завершается ошибкой. Если на странице закреплена ссылка на v1, перейдите на SDK v2.
+                Псевдоним <code>latest</code> указывает на v2.
               </p>
               <p class="small mb-0">
                 При переходе замените <code>authenticate({ lms: { id } })</code> или
