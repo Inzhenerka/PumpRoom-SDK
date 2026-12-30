@@ -300,8 +300,10 @@ export interface ExternalCourseDataOutput {
   url: string;
   /** Flag indicating whether the course is paid */
   is_paid: boolean;
-  /** Optional student chat URL */
+  /** Chat of the course students, otherwise the chat of the realm */
   student_chat_url: string | null;
+  /** Support of the realm; absent in responses of older API versions */
+  support_url?: string | null;
   /** Optional helper task */
   helper_task: TaskDataOutput | null;
   /** Optional vote task */
@@ -387,6 +389,10 @@ export interface LessonContext {
   text: string;
   /** Course of the lesson with its program, if known */
   course?: CourseContext | null;
+  /** Student chat shown on the page: the AI chat gives it when hints do not help */
+  student_chat_url?: string | null;
+  /** Support shown on the page: the AI chat gives it for problems with access or the platform */
+  support_url?: string | null;
 }
 
 /**

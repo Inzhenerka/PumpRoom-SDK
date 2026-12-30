@@ -135,6 +135,9 @@ learner should not see yet, such as closed parts and hidden answers: the chat ma
 receives. It is given the first 60,000 characters of the text, and a course program over
 10,000 characters is left out.
 
+Add `student_chat_url` and `support_url` to the lesson if the page shows such links. The chat gives
+them to the learner when its hints do not help or the platform fails.
+
 ## Managed task embedding
 
 `mountTask()` creates one iframe and owns its event handlers and lifetime. It does not
